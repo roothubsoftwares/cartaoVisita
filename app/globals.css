@@ -1,0 +1,390 @@
+/**
+ * File: globals.css
+ * Description: Estilos globais da aplicação.
+ * Adicionada Liquid Animation no background de forma performática e a estrutura 3D para o cartão.
+ */
+
+@import "../styles/variables.css";
+
+:root {
+  --background: var(--background-color);
+  --foreground: var(--text-color);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f172a;
+    --foreground: #f8fafc;
+    --card-background: #1e293b;
+    --bg-gradient: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.4);
+  }
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-base);
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--foreground);
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Container principal centralizado e Liquid Animation Background */
+.container-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: var(--spacing-md);
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.container-centered::before,
+.container-centered::after {
+  content: "";
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  max-width: 800px;
+  max-height: 800px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  filter: blur(100px);
+  opacity: 0.12;
+  z-index: -1;
+  animation: float-liquid 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.container-centered::after {
+  background: #3b82f6;
+  /* um tom um pouco diferente para mesclar */
+  right: -10vw;
+  bottom: -10vw;
+  animation-delay: -5s;
+  animation-duration: 25s;
+}
+
+@keyframes float-liquid {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate(15vw, 5vw) scale(1.1);
+  }
+
+  100% {
+    transform: translate(-5vw, 15vw) scale(0.9);
+  }
+}
+
+/* 3D Scene e Container */
+.business-card-scene {
+  perspective: 1200px;
+  width: 100%;
+  max-width: 650px;
+  z-index: 1;
+}
+
+.business-card-inner {
+  position: relative;
+  width: 100%;
+  transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.business-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.business-card-face {
+  background: var(--card-background);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg);
+  padding: var(--spacing-xl);
+  backface-visibility: hidden;
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+}
+
+/* Face Frente - Layout Horizontal */
+.business-card-front {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--spacing-xl);
+}
+
+.front-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.front-separator {
+  width: 1px;
+  background: rgba(0, 0, 0, 0.05);
+  margin: var(--spacing-sm) 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .front-separator {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.front-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Face Verso */
+.business-card-back {
+  transform: rotateY(180deg);
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.logo-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+/* Botão Flutuante (Flip) */
+.flip-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: transparent;
+  border: 1px solid var(--primary-color);
+  color: var(--primary-color);
+  border-radius: var(--border-radius-full);
+  cursor: pointer;
+  font-weight: var(--font-weight-medium);
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-sm);
+}
+
+.flip-button:hover {
+  background: var(--primary-color);
+  color: white;
+}
+
+.back-flip {
+  margin-top: auto;
+  /* Empurra pro final caso a logo ocupe o centro */
+}
+
+/* Componentes Antigos e Internos */
+.profile-image-container {
+  width: 100px;
+  height: 100px;
+  margin: 0 0 var(--spacing-md) 0;
+  border-radius: var(--border-radius-full);
+  overflow: hidden;
+  background: var(--primary-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+
+.profile-image-container .overlay-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  cursor: pointer;
+  border-radius: var(--border-radius-full);
+  font-size: 12px;
+  text-align: center;
+  padding: 4px;
+}
+
+.profile-image-container:hover .overlay-hint {
+  opacity: 1;
+}
+
+.profile-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--border-radius-full);
+  border: 3px solid var(--card-background);
+}
+
+.profile-image-placeholder {
+  font-size: 32px;
+  font-weight: var(--font-weight-bold);
+  color: white;
+}
+
+.business-card-info h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+}
+
+.role {
+  color: var(--muted-text-color);
+  margin-top: 4px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.contact-actions-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.contact-button {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  background: var(--card-background);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+}
+
+.contact-button:hover {
+  background: var(--primary-gradient);
+  color: white;
+  border-color: transparent;
+  transform: translateX(4px);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-button.primary {
+  background: var(--primary-gradient);
+  color: white;
+  border: none;
+  justify-content: center;
+  margin-top: var(--spacing-sm);
+}
+
+.contact-button.primary:hover {
+  transform: translateY(-2px);
+  translateX: 0;
+}
+
+.qr-code-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.qr-code-placeholder {
+  width: 180px;
+  height: 180px;
+  background: #f8fafc;
+  margin: 0 auto var(--spacing-md);
+  border-radius: var(--border-radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-bold);
+  color: #cbd5e1;
+  border: 1px dashed #cbd5e1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .qr-code-placeholder {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+  }
+}
+
+.qr-code-container p {
+  font-size: var(--font-size-sm);
+  color: var(--muted-text-color);
+  margin: 0;
+  text-align: center;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 640px) {
+  .business-card-front {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--spacing-md);
+  }
+
+  .front-left {
+    align-items: center;
+  }
+
+  .profile-image-container {
+    margin: 0 auto var(--spacing-sm);
+  }
+
+  .contact-actions-container {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .contact-button {
+    justify-content: center;
+  }
+
+  .contact-button:hover {
+    transform: translateY(-2px);
+  }
+
+  .front-separator {
+    width: 100%;
+    height: 1px;
+    margin: var(--spacing-md) 0;
+  }
+}
